@@ -105,12 +105,27 @@ async function deleteResume(userId, resumeId) {
     if (resume.isDefault) {
         await Resume.findOneAndUpdate({ user: userId }, { $set: { isDefault: true } }, { sort: { updatedAt: -1 } });
     }
-}
+};
+
+
+async function getLatestVersionForAnalysis(userId, resumeId) {
+    const resume = await Resume.findOne({ _id: resumeId, user: userId}).select("latestVersion").lean();
+
+    if (!resume) throw new apiError(404, "Resume not found");
+
+    const version = await ResumeVersion.findOne({ _id: resume.latestVersion, user: userId }).select("+rawText").lean();
+
+    if (!version) throw new apiError(404, "Resume not found.");
+
+    return version;
+};
+
 
 module.exports = { 
     createResumeFromPdf, 
     listResumes, 
     getResume, 
     updateResume, 
-    deleteResume 
+    deleteResume,
+    getLatestVersionForAnalysis
 };

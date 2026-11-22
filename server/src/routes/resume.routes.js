@@ -3,7 +3,7 @@ const authMiddleware = require("../middlewares/auth.middleware");
 const upload = require("../middlewares/file.middleware");
 const validate = require("../middlewares/validate.middleware");
 const controller = require("../controllers/resume.controller");
-const { idParamSchema, createResumeSchema, updateResumeSchema } = require("../schemas/resume.schema");
+const { idParamSchema, createResumeSchema, updateResumeSchema, atsRequestSchema } = require("../schemas/resume.schema");
 
 const resumeRouter = express.Router();
 
@@ -15,5 +15,6 @@ resumeRouter.get("/", controller.listResumesController);
 resumeRouter.get("/:id", validate(idParamSchema, "params"), controller.getResumeController);
 resumeRouter.patch("/:id", validate(idParamSchema, "params"), validate(updateResumeSchema), controller.updateResumeController);
 resumeRouter.delete("/:id", validate(idParamSchema, "params"), controller.deleteResumeController);
+resumeRouter.post("/:id/ats", validate(idParamSchema, "params"), validate(atsRequestSchema), controller.analyzeResumeAtsController);
 
 module.exports = resumeRouter;

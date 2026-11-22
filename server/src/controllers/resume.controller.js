@@ -1,5 +1,6 @@
 const apiResponse = require("../utils/apiResponse");
 const resumeService = require("../services/resume.service");
+const { analyzeResumeAts } = require("../services/ats.service");
 
 async function createResumeController(req, res) {
     const data = await resumeService.createResumeFromPdf({
@@ -32,6 +33,24 @@ async function updateResumeController(req, res) {
 async function deleteResumeController(req, res) {
     await resumeService.deleteResume(req.user._id, req.params.id);
     res.status(200).json(new apiResponse(200, null, "Resume deleted successfully."));
+};
+
+
+async function analyzeResumeAtsController(req, res) {
+    const version = await resumeService.getLatestVersionForAnalysis(req.user._id, req.params.id);
+    const { jobDescription, jobTitle } = req.body;
+
+    const analysis = analyzeResumeAts({
+        version,
+        job: jobDescription ? { decsription: jobDescription, title: jobTitle } : null
+    });
+
+    res.status(200).json(new apiResponse(200), {
+        resumeId: req.params.id,
+        versionId: version._id,
+        versionNumber: version.versionNumber,
+        analysis
+    }, "ATS analysis completed.");
 }
 
 module.exports = {
@@ -39,5 +58,6 @@ module.exports = {
     listResumesController,
     getResumeController,
     updateResumeController,
-    deleteResumeController
+    deleteResumeController,
+    analyzeResumeAts
 }

@@ -17,8 +17,14 @@ const updateResumeSchema = z
         message: "Nothing to update."
 });
 
+const atsRequestSchema = z.object({
+    jobDescription: z.string().trim().max(15000, "Job description is too long.").optional(),
+    jobTitle: z.string().trim().max(120).optional()
+});
+
 module.exports = {
     idParamSchema,
     createResumeSchema,
-    updateResumeSchema
+    updateResumeSchema,
+    atsRequestSchema
 }
