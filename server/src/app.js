@@ -1,6 +1,6 @@
 const express = require('express');
 const cookieParser = require("cookie-parser");
-const authRouter = require("./routes/auth.route"); // require all the routes here,
+const authRouter = require("./routes/auth.routes"); // require all the routes here,
 const interviewRouter = require('./routes/interview.routes')
 const cors = require('cors');
 const resumeRouter = require('./routes/resume.routes');

@@ -1,6 +1,7 @@
 const apiResponse = require("../utils/apiResponse");
 const resumeService = require("../services/resume.service");
 const { analyzeResumeAts } = require("../services/ats.service");
+const jobService = require('../services/job.service');
 
 async function createResumeController(req, res) {
     const data = await resumeService.createResumeFromPdf({
@@ -38,19 +39,30 @@ async function deleteResumeController(req, res) {
 
 async function analyzeResumeAtsController(req, res) {
     const version = await resumeService.getLatestVersionForAnalysis(req.user._id, req.params.id);
-    const { jobDescription, jobTitle } = req.body;
+    const { jobId, jobDescription, jobTitle } = req.body;
 
-    const analysis = analyzeResumeAts({
-        version,
-        job: jobDescription ? { decsription: jobDescription, title: jobTitle } : null
-    });
+    let job = null;
+    if (jobId) {
+        const saved = await jobService.getJob(req.user._id, jobId);
+        job = {
+            description: saved.description,
+            title: saved.title,
+            requiredSkills: saved.requiredSkills,
+            preferredSkills: saved.preferredSkills
+        };
+    } else if (jobDescription) {
+        job = { description: jobDescription, title: jobTitle };
+    }
 
-    res.status(200).json(new apiResponse(200), {
+    const analysis = analyzeResumeAts({ version, job });
+
+    res.status(200).json(new apiResponse(200, {
         resumeId: req.params.id,
         versionId: version._id,
         versionNumber: version.versionNumber,
+        jobId: jobId || null,
         analysis
-    }, "ATS analysis completed.");
+    }, "ATS analysis completed."));
 }
 
 module.exports = {

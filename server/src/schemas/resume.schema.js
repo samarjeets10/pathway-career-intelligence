@@ -1,8 +1,5 @@
 const { z } = require('zod');
-
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id.");
-
-const idParamSchema = z.object({ id: objectId });
+const { objectId, idParamSchema } = require('./common.schema');
 
 const createResumeSchema = z.object({
     title: z.string().trim().min(1, "Title is required.").max(80, "Title must be 80 characters or less.")
@@ -18,9 +15,15 @@ const updateResumeSchema = z
 });
 
 const atsRequestSchema = z.object({
-    jobDescription: z.string().trim().max(15000, "Job description is too long.").optional(),
-    jobTitle: z.string().trim().max(120).optional()
-});
+        jobId: objectId.optional(),
+        jobDescription: z.string().trim().max(15000, "Job description is too long.").optional(),
+        jobTitle: z.string().trim().max(120).optional()
+    })
+    .refine((value) => !(value.jobId && value.jobDescription), {
+        message: "Send either jobId or jobDescription, not both."
+    }
+);
+
 
 module.exports = {
     idParamSchema,

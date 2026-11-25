@@ -3,7 +3,6 @@ const { JOB_STATUSES, EMPLOYMENT_TYPES } = require('../models/job.model');
 
 const skillList = z.array(z.string().trim().min(1).max(50)).max(30);
 
-
 // Only http(s): a "javascript:" link stored here could become an XSS vector when rendered later.
 const httpUrl = z
     .string()

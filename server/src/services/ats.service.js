@@ -252,7 +252,9 @@ function extractJobSkills(jobDescription) {
 }
 
 function checkKeywords(resumeSkills, job) {
-    const { requiredSkills, preferredSkills } = extractJobSkills(job.description);
+    const { requiredSkills, preferredSkills } = job.requiredSkills
+    ? { requiredSkills: job.requiredSkills, preferredSkills: job.preferredSkills || [] }
+    : extractJobSkills(job.description);
 
     if (requiredSkills.length + preferredSkills.length === 0) {
         return {
@@ -337,4 +339,8 @@ function analyzeResumeAts({ version, job = null }) {
     };
 }
 
-module.exports = { analyzeResumeAts, RULES_VERSION };
+module.exports = { 
+    analyzeResumeAts, 
+    extractJobSkills, 
+    RULES_VERSION 
+};
