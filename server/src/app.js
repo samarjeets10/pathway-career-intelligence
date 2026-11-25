@@ -4,6 +4,7 @@ const authRouter = require("./routes/auth.route"); // require all the routes her
 const interviewRouter = require('./routes/interview.routes')
 const cors = require('cors');
 const resumeRouter = require('./routes/resume.routes');
+const jobRouter = require('./routes/job.routes');
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use(cors({
 app.use("/api/auth", authRouter);
 app.use("/api/interview", interviewRouter);
 app.use("/api/resumes", resumeRouter);
+app.use("/api/jobs", jobRouter);
 
 
 app.use((err, req, res, next) => {
