@@ -84,4 +84,13 @@ function pdfForm(title, bytes = fs.readFileSync(pdfPath)) {
     await call("DELETE", `/resumes/${idA}`);
     const after = (await call("GET", "/resumes")).data.data.length;
     check("cleanup restored original count", after === before, `(${after} vs ${before})`);
+
+    const ats = await call("POST", `/resumes/${idA}/ats`, {
+        json: { jobDescription: "Requirements: Node.js, React, MongoDB, Kubernetes\nNice to have: Docker", jobTitle: "Full Stack Developer" }
+    });
+    check("ATS with job -> 200", ats.status === 200 && ats.data?.data?.analysis?.score >= 0, `(score ${ats.data?.data?.analysis?.score})`);
+    check("ATS has keyword check", ats.data?.data?.analysis?.checks?.some((c) => c.id === "keywords"));
+    const atsPlain = await call("POST", `/resumes/${idA}/ats`, { json: {} });
+    check("ATS without job -> 200", atsPlain.status === 200);
+    check("ATS foreign/bad id -> 404", (await call("POST", "/resumes/aaaaaaaaaaaaaaaaaaaaaaaa/ats", { json: {} })).status === 404);
 })();

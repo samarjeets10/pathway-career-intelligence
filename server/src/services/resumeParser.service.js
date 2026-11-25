@@ -111,4 +111,4 @@ function parseResumeText(rawText) {
     };
 }
 
-module.exports = { parseResumeText };
+module.exports = { parseResumeText, detectSkills };

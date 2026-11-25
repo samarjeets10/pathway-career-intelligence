@@ -59,5 +59,5 @@ module.exports = {
     getResumeController,
     updateResumeController,
     deleteResumeController,
-    analyzeResumeAts
+    analyzeResumeAtsController
 }
