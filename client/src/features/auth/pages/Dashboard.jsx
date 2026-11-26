@@ -65,8 +65,8 @@ return (
     </section>
 
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <div className="rounded-xl border bg-card p-5">
-        <p className="text-sm text-muted-foreground">
+      <div className="rounded-xl border p-5 bg-[#c8f36b]">
+        <p className="text-sm text-foreground">
           Resumes Analyzed
         </p>
 
@@ -74,7 +74,7 @@ return (
           {isLoading ? "..." : total}
         </p>
 
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-xs text-foreground">
           Your analysis history will appear here.
         </p>
       </div>
@@ -113,7 +113,7 @@ return (
         <h2 className='text-lg font-semibold'>Recent reports</h2>
         <Link
           to={total === 0 ? "/dashboard/interviews/" : "/dashboard/interviews"}
-          className="rounded-xl border px-4 py-1 text-sm hover:bg-accent"
+          className="rounded-xl border px-4 py-1 text-sm font-semibold bg-[#c8f36b] hover:bg-accent"
         >
           {total === 0 ? "Create your first report" : "View all"}
         </Link>
@@ -129,10 +129,12 @@ return (
 
       {
         reports.slice(0, 3).map((r) => 
-          <Link to={`/dashboard/interviews/${r._id}`} key={r._id} className="flex items-center justify-between gap-4 p-2 text-sm border rounded-md">
-            <span className="truncate">{r.jobDescription.slice(0, 100)}...</span>
-            <span className="font-semibold">{r.matchScore}%</span>
-          </Link>
+          <div>
+            <Link to={`/dashboard/interviews/${r._id}`} key={r._id} className="flex items-center justify-between gap-4 p-4 text-sm border rounded-md">
+              <span className="truncate">{r.jobDescription.slice(0, 70)}...</span>
+              <span className="font-semibold">{r.matchScore}%</span>
+            </Link>
+          </div>
         )
       }
     </section>
