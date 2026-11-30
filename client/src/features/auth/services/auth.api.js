@@ -10,7 +10,7 @@ export async function register({ username, email, password }) {
 
         return response.data.data;
     } catch (error) {
-        throw new Error(getErrorMessage(error));
+        throw new Error(getErrorMessage(error), { cause: error });
     }
 }
 
@@ -23,7 +23,7 @@ export async function login({ email, password }) {
 
         return response.data.data;
     } catch (error) {
-        throw new Error(getErrorMessage("Failed to login",error));
+        throw new Error(getErrorMessage(error), { cause: error });
     }
 }
 
@@ -32,7 +32,7 @@ export async function logout() {
         const response = await api.post("/api/auth/logout");
         return response.data;
     } catch (error) {
-        throw new Error(getErrorMessage(error));
+        throw new Error(getErrorMessage(error), { cause: error });
     }
 }
 
@@ -41,6 +41,6 @@ export async function getMe() {
         const response = await api.get("/api/auth/get-me");
         return { user: response.data.user }
     } catch (error) {
-        throw new Error(getErrorMessage(error));
+        throw new Error(getErrorMessage(error), { cause: error });
     }
 }

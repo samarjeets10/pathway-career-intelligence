@@ -19,8 +19,6 @@ export function uploadResume({ title, file }) {
     return request(api.post("/api/resumes", formData, { timeout: 60000 }));
 }
 
-export const updateResume = (id, body) => request(api.patch(`/api/resumes/${id}/ats`, body));
-
+export const updateResume = (id, body) => request(api.patch(`/api/resumes/${id}`, body));
 export const deleteResume = (id) => request(api.delete(`/api/resumes/${id}`));
-
 export const analyzeAts = (id, body) => request(api.post(`/api/resumes/${id}/ats`, body));

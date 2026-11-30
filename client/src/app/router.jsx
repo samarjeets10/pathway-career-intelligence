@@ -10,14 +10,13 @@ import DashboardLayout from "../components/layout/DashboardLayout";
 import InterviewList from "@/features/interview/pages/InterviewList"
 import InterviewNew from "@/features/interview/pages/InterviewNew"
 import InterviewDetail from "@/features/interview/pages/InterviewDetail";
-// import ResumeList from "../features/resumes/pages/ResumeList";
-// import ResumeDetail from "../features/resumes/pages/ResumeDetail";
+import ResumeList from "@/features/resumes/pages/ResumeList"
+import ResumeDetail from "@/features/resumes/pages/ResumeDetail"
 
 
 import ComingSoon from "../components/ComingSoon"
 
 const comingSoon = [
-    ["resumes", "My Resumes", "Upload, parse, edit and manage multiple resumes and versions."],
     ["jobs", "Jobs", "Save job descriptions and track application status."],
     ["analysis", "Resume Analysis", "Resume quality, ATS checks and AI improvement suggestions."],
     ["matches", "Job Matches", "Compare a resume with a job: match score, matched and missing skills, skill gaps."],
@@ -64,7 +63,7 @@ export const router = createBrowserRouter([
                 index: true,
                 element: <Dashboard />,
             },
-            
+
             ...comingSoon,
 
             {
@@ -82,15 +81,15 @@ export const router = createBrowserRouter([
                 element: <InterviewDetail />
             },
 
-//             {
-//                 path: "resumes",
-//                 element: <ResumeList />
-//             },
-// 
-//             {
-//                 path: "resumes/:id",
-//                 element: <ResumeDetail />
-//             }
+            {
+                path: "resumes",
+                element: <ResumeList />
+            },
+
+            {
+                path: "resumes/:id",
+                element: <ResumeDetail />
+            }
         ],
     },
 
