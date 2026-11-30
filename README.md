@@ -192,7 +192,7 @@ npm run dev               # http://localhost:5173
 ### Client (`client/.env`)
 | Variable | Purpose |
 |---|---|
-| `VITE_API_URL` | API base URL, e.g. `http://localhost:8000` |
+| `VITE_API_URL` | API base URL; defaults to `http://localhost:8000` |
 
 Never commit `.env` files. Generate secrets with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 
@@ -271,7 +271,6 @@ Details: [`doc/project-roadmap.md`](doc/project-roadmap.md).
 
 ## Known Issues
 
-- Client `src/lib/axios.js` reads `import.meta.VITE_API_URL` (should be `import.meta.env.VITE_API_URL`); the auth API module has a `localhost:3000` fallback while the server defaults to `8000` — set `VITE_API_URL`.
 - `app.js` error handler: the 413 branch writes `message: "..."` (a label), so the custom upload-size message is never applied.
 - No request validation, rate limiting or `helmet` yet.
 - `blacklistToken` has no TTL and is no longer written on logout.
