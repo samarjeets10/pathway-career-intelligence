@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const fieldClass = "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring";
-const MAX_SIZE = 5 * 1024 * 1024;
+const MAX_SIZE = 3 * 1024 * 1024;
 
 function InterviewNew() {
 
@@ -24,7 +24,7 @@ function InterviewNew() {
 
         if (!file) return;
         if (file.type !== "application/pdf") return setFileError("Only PDF files are allowed.");
-        if (file.size > MAX_SIZE) return setFileError("File must be under 5MB.");
+        if (file.size > MAX_SIZE) return setFileError("File must be under 3MB.");
         setResume(file);
     };
 
@@ -46,7 +46,7 @@ function InterviewNew() {
                 <h1 className="text-2xl font-semibold tracking-tight">New interview report</h1>
 
                 <div className="space-y-1">
-                    <label className="text-sm font-medium">Resume (PDF, max 5MB)</label>
+                    <label className="text-sm font-medium">Resume (PDF, max 3MB)</label>
                     <input type="file" accept="application/pdf" onChange={onFile} className={fieldClass} />
                     {fileError && <p className="text-xs text-destructive">{fileError}</p>}
                 </div>

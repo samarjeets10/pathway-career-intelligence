@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { useReport } from '../hooks/useInterview'
+import { useReports } from '../hooks/useInterview'
 
 function InterviewList() {
 
-    const { data: reports = [], isLoading, error } = useReport();
+    const { data: reports = [], isLoading, error } = useReports();
 
   return (
     <div className='mx-auto w-full max-w-4xl space-y-6'>

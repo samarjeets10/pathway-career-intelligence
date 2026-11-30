@@ -41,7 +41,7 @@ const navigationItems = [
     icon: Files,
   },
   {
-    title: "Job Matches",
+    title: "Jobs",
     url: "/dashboard/jobs",
     icon: BriefcaseBusiness,
   },

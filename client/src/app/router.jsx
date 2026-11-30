@@ -9,7 +9,9 @@ import PublicOnly from "../features/auth/components/PublicOnly"
 import DashboardLayout from "../components/layout/DashboardLayout";
 import InterviewList from "@/features/interview/pages/InterviewList"
 import InterviewNew from "@/features/interview/pages/InterviewNew"
-import InterviewDetail from "@/features/interview/pages/InterviewDetail"
+import InterviewDetail from "@/features/interview/pages/InterviewDetail";
+// import ResumeList from "../features/resumes/pages/ResumeList";
+// import ResumeDetail from "../features/resumes/pages/ResumeDetail";
 
 
 import ComingSoon from "../components/ComingSoon"
@@ -79,6 +81,16 @@ export const router = createBrowserRouter([
                 path: "interviews/:id",
                 element: <InterviewDetail />
             },
+
+//             {
+//                 path: "resumes",
+//                 element: <ResumeList />
+//             },
+// 
+//             {
+//                 path: "resumes/:id",
+//                 element: <ResumeDetail />
+//             }
         ],
     },
 
