@@ -5,7 +5,7 @@ async  function request(promise) {
         const { data } = await promise;
         return data.data;
     } catch (error) {
-        throw new Error(getErrorMessage(error));
+        throw new Error(getErrorMessage(error), { cause: error });
     }
 }
 
@@ -16,7 +16,7 @@ export function uploadResume({ title, file }) {
     const formData = new FormData();
     formData.append("title", title);
     formData.append("resume", file);
-    return request(api.post("/api/resumes", formData, { timeout: 60000 }));
+    return request(api.post("/api/resumes", formData, { timeout: 120000 }));
 }
 
 export const updateResume = (id, body) => request(api.patch(`/api/resumes/${id}`, body));
