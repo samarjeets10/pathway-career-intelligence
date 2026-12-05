@@ -1,6 +1,6 @@
 
 const mongoose = require('mongoose');
-const pdfParse = require("pdf-parse")
+const { extractPdfText } = require("../utils/pdfText");
 const interviewReportModel = require("../models/interviewReport.model");
 const { analyzeInterviewData } = require("../services/interview.service");
 const apiError = require('../utils/apiError');
@@ -22,10 +22,10 @@ async function generateInterviewReportController(req, res) {
         throw new apiError(400, "Job description is required.");
     }
 
-    const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText();
+    const { text: resumeText } = await extractPdfText(req.file.buffer);
 
     const interviewAnalysis = await analyzeInterviewData({
-        resume: resumeContent.text,
+        resume: resumeText,
         selfDescription,
         jobDescription
     });

@@ -20,8 +20,8 @@ function getClient() {
 
         client = new Groq({
             apiKey: process.env.GROQ_API_KEY,
-            timeout: 60_000,
-            maxRetries: 1
+            timeout: 40_000,
+            maxRetries: 0
         });
     }
 

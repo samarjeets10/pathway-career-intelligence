@@ -10,7 +10,8 @@ async function generateInterviewReport({ candidate, job, skillAnalysis }) {
         strict: true,
         schemaName: "interview_report",
         maxTokens: 4000,
-        purpose: "interview-report"
+        purpose: "interview-report",
+        retries: 1
     });
 
     return data;
