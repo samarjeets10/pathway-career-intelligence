@@ -84,7 +84,8 @@ const effectiveMaxTokens = Math.min(maxTokens, allowedOutput);
                 : { type: "json_object" }
         });
     } catch (error) {
-        console.info(`[groq.provider] ${purpose} ${meta.durationMs}ms finish=${meta.finishReason} in=${meta.usage?.prompt_tokens} out=${meta.usage?.completion_tokens} cap=${effectiveMaxTokens}`);
+        console.error(`[groq.provider] ${purpose} failed: status=${error?.status} ${error?.message}`);
+        throw toApiError(error);
     }
 
     const choice = completion.choices?.[0];

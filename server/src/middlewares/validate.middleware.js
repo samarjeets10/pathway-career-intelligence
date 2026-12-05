@@ -14,6 +14,8 @@ const validate = (schema, source = "body") => (req, res, next) => {
 
     if (source === "query") req.validatedQuery = result.data;
     else req[source] = result.data;
+
+    next();
 };
 
 module.exports = validate;

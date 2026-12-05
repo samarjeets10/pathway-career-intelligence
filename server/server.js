@@ -15,14 +15,13 @@ async function startServer() {
         });
 
         server.on('error', (err) => {
-            console.error(err.code === 'EADDRINUSE' ? 'Port 3000 already in use.' : err);
-            process.exitCode = 1;
+            console.error(err.code === 'EADDRINUSE' ? `Port ${PORT} already in use.` : err);
+            process.exit(1);
         });
 
-        process.on('unhandledRejection', (reason) => console.error('Unhandled Rejection:', reason));
         process.on('uncaughtException', (err) => {
             console.error('Uncaught Exception:', err);
-            process.exitCode = 1;
+            process.exit(1);
         });
 
     } catch (error) {

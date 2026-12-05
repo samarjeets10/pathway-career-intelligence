@@ -1,3 +1,6 @@
+const pdfParse = require("pdf-parse");
+const apiError = require("./apiError");
+
 const EXTRACTION_TIMEOUT_MS = 20000;
 
 function withTimeout(promise, ms) {
@@ -29,3 +32,5 @@ async function extractPdfText(buffer) {
         Promise.resolve(parser.destroy?.()).catch(() => {});
     }
 }
+
+module.exports = { extractPdfText };
