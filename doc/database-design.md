@@ -1,49 +1,68 @@
 # Pathway — Database Design
 
-> Updated 2026-11-04. Legend: ✅ implemented · 🚧 in progress · ⏳ planned. See each model file for exact fields.
+> Updated 2026-12-05. Legend: ✅ done · 🚧 in progress · ⏳ planned. See each model file for exact fields.
 
 ## Principles
 - Every user-owned document has a `user` ref and every query is scoped by it.
 - Unauthorized access returns 404, not 403.
 - Reference independent entities, embed tightly coupled data.
-- DB shapes do not mirror AI response shapes.
+- DB shapes don't mirror AI response shapes.
 
 ## Implemented
 | Collection | Notes |
 |---|---|
-| `users` ✅ | Credentials, refresh token state. Model registered as `"users"` (refs use this name). |
-| `blacklistedtokens` ✅ | Revoked access tokens. TTL cleanup still planned (Phase 1). |
+| `users` ✅ | Credentials, refresh token state. Note: the model is registered as `"users"` and refs must use that name. |
+| `blacklistedtokens` ✅ | Revoked access tokens (TTL cleanup still ⏳). |
 | `interviewreports` ✅ | Per-user report: score, matched/missing skills, gaps, questions, plan. |
 
-## Phase 2 — in progress
-### `resumes` 🚧
+### `resumes` ✅
 | Field | Type | Notes |
 |---|---|---|
-| `user` | ObjectId → users | owner, required |
-| `title` | String | trimmed, max 80 |
-| `isDefault` | Boolean | default false |
-| `latestVersion` | ObjectId → ResumeVersion | |
-| timestamps | | |
+| `user` | ObjectId → `users` | owner, required |
+| `title` | String | trimmed, ≤ 80 |
+| `isDefault` | Boolean | default `false` |
+| `latestVersion` | ObjectId → `ResumeVersion` | |
+| timestamps | | `createdAt`, `updatedAt` |
 
-Indexes: `{ user, createdAt: -1 }`; **partial unique** `{ user }` where `isDefault: true` → at most one default per user, enforced by the database.
+Indexes: `{ user, createdAt: -1 }`; partial unique `{ user }` where `isDefault: true` (at most one default per user, enforced by the database).
 
-### `resumeversions` 🚧
+### `resumeversions` ✅
 | Field | Type | Notes |
 |---|---|---|
-| `resume` | ObjectId → Resume | required |
-| `user` | ObjectId → users | denormalized owner so ownership is one query |
+| `resume` | ObjectId → `Resume` | required |
+| `user` | ObjectId → `users` | denormalized for one-query ownership |
 | `versionNumber` | Number | ≥ 1 |
 | `source` | `upload` \| `manual_edit` | |
 | `rawText` | String | `select: false`; opt in with `.select("+rawText")` |
-| `sections` | embedded | summary, experience, education, projects, skills, certifications, achievements, languages, publications (strings) |
-| `detectedSections` | [String] | |
-| `detectedSkills` | [String] | canonical skill names |
+| `sections` | embedded | `summary`, `experience`, `education`, `projects`, `skills`, `certifications`, `achievements`, `languages`, `publications` |
+| `detectedSections` | `[String]` | |
+| `detectedSkills` | `[String]` | canonical skill names |
 | `stats` | embedded | `wordCount`, `pageCount` |
-| `file` | embedded | `originalName`, `sizeBytes` (PDF itself is not stored) |
+| `file` | embedded | `originalName`, `sizeBytes` (the PDF is not stored) |
 
 Indexes: unique `{ resume, versionNumber }`; `{ user }`.
 
-Design notes: versions are immutable snapshots; analyses reference a `ResumeVersion` so scores stay reproducible. A resume save and its version are two writes (no transaction yet); the resume is created in memory first so a failed version insert leaves nothing behind.
+### `jobs` ✅
+| Field | Type | Notes |
+|---|---|---|
+| `user` | ObjectId → `users` | owner, required |
+| `title` | String | trimmed, ≤ 120, required |
+| `company` | String | trimmed, ≤ 120, required |
+| `location` | String | trimmed, ≤ 120 |
+| `employmentType` | String | enum, default `"full-time"` |
+| `description` | String | ≤ 15,000, required |
+| `sourceUrl` | String | `http`/`https`, ≤ 500 |
+| `requiredSkills` | `[String]` | derived or overridden |
+| `preferredSkills` | `[String]` | derived or overridden |
+| `status` | String | `saved`, `applied`, `interviewing`, `offer`, `rejected`, `archived` |
+| `notes` | String | trimmed, ≤ 2,000 |
+| timestamps | | `createdAt`, `updatedAt` |
 
-## Planned
-`jobs` (Phase 3), `jobanalyses` (Phase 4, pins `ResumeVersion` + `Job`), `generatedresumes` (Phase 6), `interviewsessions` / `interviewquestions` (Phase 7), `refreshtokens` with `jti` and TTL (Phase 1).
+Indexes: `{ user, createdAt: -1 }`; `{ user, status, createdAt: -1 }`.
+
+## Planned ⏳
+`jobanalyses` (pins `ResumeVersion` and `Job`), `generatedresumes`, `interviewsessions`, `interviewquestions`, `refreshtokens` (with `jti` and TTL), `skills`.
+
+## Design notes
+- Versions are immutable snapshots; analyses pin a `ResumeVersion` so scores stay reproducible.
+- Creating a resume is two writes with no transaction: the version is created first, and the resume is saved after with cleanup on failure. A transaction is the upgrade path.

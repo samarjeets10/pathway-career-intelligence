@@ -220,42 +220,25 @@ We can refine the exact structure when we start implementation.
 
 # 4. Request Lifecycle
 
-This is something I specifically want you to understand.
-
-For example:
-
-POST /api/v1/resumes/analyze
-
-The request shouldn't directly hit Groq.
-
-It should travel through:
+Current backend request pipeline:
 
 ```
-Client
-  ↓
 Route
   ↓
-Authentication Middleware
+Auth Middleware (auth.middleware)
   ↓
-Request Validation
+(Multer file upload, where applicable)
   ↓
-Controller
-  ↓
-Resume Service
-  ↓
-Resume Parser
-  ↓
-Skill Matching Engine
-  ↓
-AI Service
-  ↓
-MongoDB
+Zod Validate Middleware (validate.middleware)
   ↓
 Controller
   ↓
-Response
-
+Service
+  ↓
+Model / Provider
 ```
+
+Ownership is enforced inside database queries (`{ _id, user }`), returning `404` when a resource does not exist or belongs to another user.
 
 Each layer has a responsibility.
 
@@ -354,7 +337,9 @@ UI preferences
 temporary client state
 global UI state
 
-We shouldn't dump every API response into Redux.
+## Current Frontend Structure (2026-12-05)
+
+Feature folders (`client/src/features/<feature>/`) follow `services → hooks → pages` (with shared `components/` where needed). TanStack Query holds server state; resume mutations invalidate the `["resumes"]` query key, which also refreshes `["resumes", id]` detail queries.
 
 # 6. Authentication Architecture
 
@@ -446,6 +431,19 @@ This will be one of our main pipelines.
 The key point:
 
 Parsing and AI analysis are separate concerns.
+
+## Current Resume Parser (2026-12-05)
+
+`resumeParser.service` runs deterministically at upload (no AI call):
+- **Heading detection:** splits normalized resume text into standard sections (`summary`, `experience`, `education`, `projects`, `skills`, `certifications`, `achievements`, `languages`, `publications`).
+- **Alias-based skill detection:** scans text against canonical skill aliases; URLs and emails are stripped before matching so contact links don't trigger false positives.
+- **Ambiguous aliases:** common English words (`go`, `next`, `spring`, `rest`, `express`, etc.) are only counted inside the `Skills` section, except capitalized acronyms `REST` and `RAG` which count anywhere.
+
+## ATS analysis
+
+`ats.service` is a pure function (`analyzeResumeAts`) computed on demand and not stored:
+- **Weights:** `contact` 15, `sections` 25, `length` 10, `bullets` 30, `readability` 10, `keywords` 30 (when a job is supplied), `title` 5 (when a job title is supplied), `skillEvidence` 0 (informational).
+- **Scoring:** weighted average of applicable checks (`rulesVersion: "ats-v1"`). It is a transparent estimate, not a real ATS score.
 
 # 8. Job Analysis Architecture
 
@@ -543,7 +541,7 @@ Groq(...)
 
 That separation will pay off later.
 
-## Current implementation (2026-11-04)
+## Current implementation (2026-12-05)
 
 ```
 interview.service
@@ -552,18 +550,18 @@ interview.service
                                  ▼
                      structuredAi.service   parse JSON → Zod validate → retry
                                  ▼
-                       groq.provider        transport, timeout, error mapping, token guard
+                       groq.provider        transport, error mapping, token-budget guard
                                  ▼
                                Groq
 ```
 
 | Layer | Responsibility |
 |---|---|
-| `groq.provider` | One function, `generateJson()`. Sends the request, maps provider errors to `apiError`, estimates input size and caps output tokens to fit `GROQ_TPM_LIMIT`. No business knowledge. |
-| `structuredAi.service` | `generateStructured()`. Parses JSON, validates with the feature's Zod schema, retries once on bad structure, returns `{ data, meta }`. Never retries 429 or timeouts. |
-| Feature services | Build the prompt, pass the Zod schema, post-process (e.g. clamp overflow). |
+| `groq.provider` | Transport (`generateJson()`), error mapping to `apiError`, and token-budget guard (`GROQ_TPM_LIMIT`). Time budget: **40s** per call, `maxRetries: 0`. No business knowledge. |
+| `structuredAi.service` | `generateStructured()`. Parses JSON, validates with the feature's Zod schema, retries only on provider schema rejection, bad JSON, or Zod failure — never on 429 or timeouts (extraction: 1 attempt; report: 1 attempt on the free tier). |
+| Feature services | `careerExtraction.service` and `ai.service` build prompts, pass the Zod schema, and post-process/clamp harmless overflow. |
 
-Rules: no SDK import outside the provider; no resume or model text in logs (metadata only); AI output is untrusted until it passes Zod.
+Rules: no SDK import outside the provider; metadata-only logs (never resume or model text); AI output is untrusted until Zod passes.
 
 
 # 10. AI + Deterministic Logic

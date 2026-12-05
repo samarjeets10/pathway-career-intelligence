@@ -42,78 +42,87 @@ Nothing to build here — just noting it's the baseline everything else sits on.
 
 ---
 
-## Phase 2 — Resume Core
+## Phase 2 — Resume Core ✅ Backend
 
-> **Status (2026-11-04):** 🚧 In progress. Design locked: `Resume` + `ResumeVersion` models, deterministic parser (no AI call at upload), original PDFs not stored, analyses pin a `ResumeVersion`. 1A (models + parser) drafted; 1B (service, controller, routes, Zod validation) next.
+> **Status (2026-12-05):** Backend ✅ (`Resume` + `ResumeVersion` models, deterministic parser, upload/list/get/rename/set-default/delete, cap of 10 per user, one default per user enforced by a partial unique index). Still ⏳: re-upload as a new version, manual edit, structured fields (education/experience parsing).
 
 **Features:**
-- Upload a resume (PDF), with file-type and file-size validation
-- Extract text from the uploaded PDF
-- v1 is deterministic (section detection + alias-based skill detection); AI enrichment is optional later
-- CRUD: list resumes, get one, edit content, delete, mark default
-- Ownership checks: every read/write scoped to `req.user.id`
+- Upload a resume (PDF), with file-type (`%PDF` magic bytes) and file-size (3 MB) validation ✅
+- Extract text from the uploaded PDF ✅
+- v1 is deterministic (section detection + alias-based skill detection) ✅; structured fields (education/experience parsing) ⏳
+- CRUD: list resumes, get one, rename, delete, mark default ✅; re-upload as a new version and manual edit ⏳
+- Ownership checks: every read/write scoped to `req.user._id` ✅
 
-**New models:** `Resume`, `ResumeVersion`
+**New models:** `Resume`, `ResumeVersion` ✅
 
-**Exit criteria:** a logged-in user can upload a PDF, see structured data extracted from it, edit it, and manage multiple resumes (e.g. "Frontend Resume", "Backend Resume").
+**Exit criteria:** a logged-in user can upload a PDF, see structured data extracted from it, and manage multiple resumes (e.g. "Frontend Resume", "Backend Resume") ✅; editing/new versions ⏳.
 
 ---
 
-## Phase 3 — Job Intelligence
+## Phase 3 — Job Intelligence ✅ Backend
+
+> **Status (2026-12-05):** Backend ✅ (CRUD, skills derived from the description or manually overridden, `status`, pagination). UI ⏳.
 
 **Features:**
-- Save a job description (manual entry — title, company, location, employment type, description, source URL, required/preferred skills, responsibilities, experience/education requirements, keywords, status)
-- CRUD: list, get, edit, delete jobs
-- Ownership checks
+- Save a job description (manual entry — title, company, location, employment type, description, source URL, required/preferred skills, notes, status) ✅
+- CRUD: list (paginated, status-filtered), get, edit, delete jobs ✅
+- Ownership checks ✅
+- Jobs UI ⏳
 
-**New model:** `Job`
+**New model:** `Job` ✅
 
 **Exit criteria:** a user can save and manage job postings they're targeting. No matching logic yet — that's Phase 4.
 
 ---
 
-## Phase 4 — Deterministic Skill Matching Engine
+## Phase 4 — Deterministic Skill Matching Engine ⏳ Next
 
-> **Status (2026-10-30):** the deterministic engine (`skillMatching.service.js`, alias map, weighted score) already exists and drives the interview report. This phase formalizes it: persist as `JobAnalysis`, enable partial matching, rule-based gap severity.
+> **Status (2026-12-05):** ⏳ Next. The deterministic engine (`skillMatching.service.js`, alias map, weighted score) already exists and drives the interview report and ATS keyword check. This phase persists `JobAnalysis` — one saved record per resume version and job — plus partial matching and rule-based gap severity.
 
 **Why this phase matters for the portfolio:** this is the "real backend logic" phase — no AI dependency, pure deterministic business rules. Strong interview material.
 
-**Architectural decision to resolve first:** does `JobAnalysis` reference `Resume` or `ResumeVersion`? Given `ResumeVersion` is the actual content snapshot, analysis almost certainly needs to pin to a specific version (so results stay reproducible even if the resume is edited later) — but this should be confirmed and documented before modeling starts.
+**Resolved design decision:** `JobAnalysis` pins a specific `ResumeVersion` (so results stay reproducible even if the resume is edited later). One saved record per resume version and job.
 
 **Features:**
 - `Skill` model: canonical skill name + known aliases (e.g. "JS" → "JavaScript")
 - Skill normalization service (maps raw extracted text to canonical skills)
 - Matching logic: matched / missing / partial skills between a resume version and a job
 - Match score calculation + keyword coverage
-- `JobAnalysis`: stores the result of comparing one resume (version) against one job — supports many-to-many (one job analyzed against multiple resumes, one resume against multiple jobs)
+- `JobAnalysis`: stores the result of comparing one `ResumeVersion` against one `Job` — one saved record per resume version and job, supporting many-to-many (one job analyzed against multiple resumes, one resume against multiple jobs)
 
 **New models:** `Skill`, `JobAnalysis`
 
-**Exit criteria:** given a resume and a job, the system deterministically produces a match score and a categorized skill list — no Groq call involved yet.
+**Exit criteria:** given a resume version and a job, the system deterministically produces and persists a match score and a categorized skill list — no Groq call involved yet.
 
 ---
 
-## Phase 4b — Deterministic ATS Analysis
+## Phase 4b — Deterministic ATS Analysis ✅
+
+> **Status (2026-12-05):** ✅ Done (`ats.service.js`, rules version `ats-v1`, `POST /api/resumes/:id/ats`). No AI.
 
 **Why before AI:** most ATS checks are rules, not language tasks. Pure functions, unit-testable, no token cost.
 
 **Features:**
-- Section presence (summary, experience, education, projects, skills)
-- Contact checks (email, phone, GitHub/LinkedIn links)
-- Length (word count / page estimate)
-- Bullet quality (starts with action verb, contains a metric, 8–25 words)
-- Keyword coverage against a job description (reuses `normalizeSkill`)
-- Extraction health (is the PDF text readable or garbled?)
-- Weighted score + per-check pass/warn/fail with a fix hint
-- Endpoint: `POST /api/resumes/:id/ats` (optional job description)
+- `POST /api/resumes/:id/ats` ✅
+- Eight deterministic checks ✅:
+  1. Contact information (email, phone, LinkedIn/GitHub)
+  2. Standard sections (skills, education, experience/projects)
+  3. Resume length (word count and page count)
+  4. Bullet quality (action verbs, measurable metrics, bullet length)
+  5. Text readability (garbled characters, short-line ratio, recognized sections)
+  6. Skill evidence (informational, weight `0` — checks whether listed skills appear in experience/projects)
+  7. Job keyword coverage (against saved `Job` or pasted `jobDescription`)
+  8. Job title alignment (against `jobTitle`)
+- Weighted score across applicable checks + per-check `pass`/`warn`/`fail` with fix hints, rules version `ats-v1` ✅
+- No AI call ✅
 
-**Exit criteria:** a resume version produces a reproducible ATS score and itemized checks with no AI call.
+**Exit criteria:** a resume version produces a reproducible ATS score and itemized checks with no AI call ✅.
 
 ---
 
-## Phase 5 — AI Service Layer (Groq Integration)
+## Phase 5 — AI Service Layer (Groq Integration) 🚧
 
-> **Status (2026-11-04):** ✅ provider boundary done. `providers/groq.provider.js` (transport, error mapping, token-budget guard) and `services/structuredAi.service.js` (parse → Zod validate → retry). Career extraction and interview report both use it. Remaining: resume analysis, ATS suggestions, AI metadata persistence (AI5), source-data validators (AI6).
+> **Status (2026-12-05):** Provider boundary ✅ (`providers/groq.provider.js` and `services/structuredAi.service.js`). Career extraction and interview report both use it. Still ⏳: AI metadata persistence, resume improvement and ATS suggestions with a no-invented-facts validator.
 
 **Features:**
 - AI service abstraction: `Controller → Application Service → AI Service → Prompt Builder → Groq Provider → Structured Output → Validation → Application Logic`
@@ -157,17 +166,21 @@ Nothing to build here — just noting it's the baseline everything else sits on.
 
 ---
 
-## Phase 8 — Frontend Feature Buildout + Dashboard
+## Phase 8 — Frontend Feature Buildout + Dashboard 🚧
+
+> **Status (2026-12-05):** Resumes UI (list, upload, default, delete, detail) and the ATS panel ✅. Interview list bug fixed (`useReports`). Jobs UI ⏳. JobAnalysis UI ⏳.
 
 By this point the backend has real functionality to expose. This phase is about catching the frontend up to it.
 
 **Features:**
-- Resume management UI (upload, list, edit, versions, default)
-- Job management UI
-- Job-analysis / skill-gap UI
-- Interview practice UI
-- Career dashboard — aggregated view across resumes, analyses, and interview progress
-- Introduce Redux Toolkit / TanStack Query / React Hook Form / Zod where they're actually earning their place (not upfront, only once there's real server state and forms to justify them)
+- Resume management UI (list, upload, default, delete, detail) ✅; edit and version history UI ⏳
+- ATS analysis panel on resume detail ✅
+- Interview report UI (new, list, detail; `useReports` list bug fixed) ✅
+- Job management UI ⏳
+- Job-analysis / skill-gap UI ⏳
+- Interview practice UI ⏳
+- Career dashboard — aggregated view across resumes, analyses, and interview progress ⏳
+- TanStack Query for server state ✅; Redux Toolkit / React Hook Form / Zod where needed ⏳
 
 **Exit criteria:** the full user flow (upload resume → analyze against a job → practice interview → download tailored PDF) is usable end-to-end through the UI.
 
@@ -181,7 +194,7 @@ By this point the backend has real functionality to expose. This phase is about 
 - API versioning if the surface area justifies it
 - Test coverage (unit + integration) — worth pulling in the testing-strategy approach once there's enough surface area to test meaningfully
 - Deployment: environment config, MongoDB Atlas, hosting
-- Documentation pass: keep `doc/api-design.md`, `doc/database-design.md`, `doc/product-requirements.md`, `doc/system-architecture.md` and `doc/decisions.md` in sync as features land; final review before deployment
+- Documentation: all docs are kept in sync as features land; final review before deployment
 
 **Exit criteria:** the app is deployed, documented, and the security checklist from the project context doc is fully satisfied.
 

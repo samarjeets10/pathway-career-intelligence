@@ -18,4 +18,20 @@ Format: decision · why · consequence.
 
 **D8 — Ambiguous skill aliases only count in the Skills section (2026-11-04).** `go`, `next`, `spring`, `rest`, `express` etc. are ordinary words ("next steps", "Spring 2024").
 
-**D9 — One default resume enforced by a partial unique index (2026-11-04).** Why: application-level checks can race; the database cannot.
+**D9 — One default resume enforced by a partial unique index (2026-11-04).** Why: application-level checks can race; the database cannot. Consequence: `PATCH` only needs to clear any previous default and set `isDefault: true` without risking two defaults.
+
+**D10 — Cap of 10 resumes per user, and unreadable PDFs rejected (2026-12-05).** Why: prevents unbounded storage growth and rejects scanned/corrupted/oversized resumes (`< 100` or `> 30,000` chars) before saving useless versions. Consequence: users at 10 resumes must delete one first (`409`); scanned image PDFs fail fast with `422`.
+
+**D11 — Zod `validate` middleware at the route boundary (2026-12-05).** Why: strips unknown fields and enforces consistent `400` `{ field, message }` errors before controllers run. Consequence: controllers and services receive sanitized `req.body`, `req.params`, and `req.validatedQuery`.
+
+**D12 — ATS computed on demand with a versioned rule set (`ats-v1`) (2026-12-05).** Why: rules are deterministic, fast, and still evolving, so persisting scores separately adds little yet. Consequence: ATS checks run synchronously on `POST /api/resumes/:id/ats` and will be stored later alongside `JobAnalysis`.
+
+**D13 — Job skills derived on save with manual override (2026-12-05).** Why: avoids requiring manual skill tagging on every job post while letting users correct extracted skills. Consequence: editing a job's description re-derives skills automatically unless `requiredSkills` or `preferredSkills` are sent in the same request.
+
+**D14 — `sourceUrl` must be `http(s)` (2026-12-05).** Why: stored `javascript:` links are an XSS risk when rendered in the UI. Consequence: non-http(s) URLs are rejected at validation time (`400`).
+
+**D15 — Frontend organized by feature folders with TanStack Query for server state (2026-12-05).** Why: keeps API calls, query hooks, and pages cohesive per domain (`auth`, `resumes`, `interview`) and avoids duplicating server data in Redux. Consequence: mutations invalidate query keys (e.g. `["resumes"]`) to refresh both list and detail views.
+
+**D16 — ATS panel lives on the resume detail page until the `JobAnalysis` page exists (2026-12-05).** Why: lets users run ATS checks immediately against pasted or saved jobs without building an extra route upfront. Consequence: the `AtsPanel` component can move to the `JobAnalysis` view later with minimal rework.
+
+**D17 — Bounded time budgets everywhere (2026-12-05).** Groq 40s with `maxRetries: 0`; PDF extraction 20s with non-blocking `destroy()` cleanup. Why: hung upstream calls or PDF cleanup must never stall the request past the client's 120s timeout. Consequence: the server always answers deterministically (with `422` or `504`) well before the client times out.
