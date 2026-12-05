@@ -12,11 +12,7 @@ const MAX_RESUME_CHARS = 30000;
 async function createResumeFromPdf({ userId, title, file }) {
     if (!file) throw new apiError(400, "Resume PDF is required.");
 
-    const t0 = Date.now();
-    const lap = (step) => console.log(`[resume] ${step} +${Date.now() - t0}ms`)
-
     const existingCount = await Resume.countDocuments({ user: userId });
-    lap("count");
 
     if (existingCount >= MAX_RESUMES_PER_USER) {
         throw new apiError(409, `You can store up to ${MAX_RESUMES_PER_USER} resumes. Delete one first.`);
@@ -24,7 +20,6 @@ async function createResumeFromPdf({ userId, title, file }) {
 
     const { text: rawPdfText, pageCount } = await extractPdfText(file.buffer);
     const text = normalizeText(rawPdfText);
-    lap("pdf text");
 
     if (text.length < MIN_RESUME_CHARS) {
         throw new apiError(422, "Could not read text from this PDF. It may be a scanned image.");
@@ -61,8 +56,6 @@ async function createResumeFromPdf({ userId, title, file }) {
 
     const versionData = version.toObject();
     delete versionData.rawText;
-
-    lap("saved");
 
     return { resume, version: versionData };
 }

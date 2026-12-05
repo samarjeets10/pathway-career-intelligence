@@ -339,7 +339,7 @@ global UI state
 
 ## Current Frontend Structure (2026-12-05)
 
-Feature folders (`client/src/features/<feature>/`) follow `services → hooks → pages` (with shared `components/` where needed). TanStack Query holds server state; resume mutations invalidate the `["resumes"]` query key, which also refreshes `["resumes", id]` detail queries.
+Feature folders (`client/src/features/<feature>/`) follow `services → hooks → pages` (with shared `components/` where needed). TanStack Query holds server state; resume mutations invalidate the `["resumes"]` query key, which also refreshes `["resumes", id]` detail queries. `AtsPanel` is shared between `ResumeDetail` (`/dashboard/resumes/:id`) and `ResumeAnalysis` (`/dashboard/analysis`).
 
 # 6. Authentication Architecture
 

@@ -168,13 +168,13 @@ Nothing to build here — just noting it's the baseline everything else sits on.
 
 ## Phase 8 — Frontend Feature Buildout + Dashboard 🚧
 
-> **Status (2026-12-05):** Resumes UI (list, upload, default, delete, detail) and the ATS panel ✅. Interview list bug fixed (`useReports`). Jobs UI ⏳. JobAnalysis UI ⏳.
+> **Status (2026-12-05):** Resumes UI (list, upload, default, delete, detail), Resume Analysis page (`/dashboard/analysis`), and the ATS panel ✅. Interview list bug fixed (`useReports`). Jobs UI ⏳. JobAnalysis UI ⏳.
 
 By this point the backend has real functionality to expose. This phase is about catching the frontend up to it.
 
 **Features:**
 - Resume management UI (list, upload, default, delete, detail) ✅; edit and version history UI ⏳
-- ATS analysis panel on resume detail ✅
+- ATS analysis panel on resume detail (`/dashboard/resumes/:id`) and dedicated Resume Analysis page (`/dashboard/analysis`) ✅
 - Interview report UI (new, list, detail; `useReports` list bug fixed) ✅
 - Job management UI ⏳
 - Job-analysis / skill-gap UI ⏳

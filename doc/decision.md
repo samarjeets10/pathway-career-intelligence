@@ -32,6 +32,6 @@ Format: decision · why · consequence.
 
 **D15 — Frontend organized by feature folders with TanStack Query for server state (2026-12-05).** Why: keeps API calls, query hooks, and pages cohesive per domain (`auth`, `resumes`, `interview`) and avoids duplicating server data in Redux. Consequence: mutations invalidate query keys (e.g. `["resumes"]`) to refresh both list and detail views.
 
-**D16 — ATS panel lives on the resume detail page until the `JobAnalysis` page exists (2026-12-05).** Why: lets users run ATS checks immediately against pasted or saved jobs without building an extra route upfront. Consequence: the `AtsPanel` component can move to the `JobAnalysis` view later with minimal rework.
+**D16 — `AtsPanel` is mounted on both resume detail and the dedicated `/dashboard/analysis` page until the `JobAnalysis` page exists (2026-12-05).** Why: lets users run ATS checks from the sidebar's "Resume Analysis" entry (selecting any resume, defaulting to the default resume, with a link to view parsed details) as well as directly on a resume detail page, without duplicating panel logic. Consequence: `AtsPanel` can also be embedded in or moved to the `JobAnalysis` view later with minimal rework.
 
 **D17 — Bounded time budgets everywhere (2026-12-05).** Groq 40s with `maxRetries: 0`; PDF extraction 20s with non-blocking `destroy()` cleanup. Why: hung upstream calls or PDF cleanup must never stall the request past the client's 120s timeout. Consequence: the server always answers deterministically (with `422` or `504`) well before the client times out.

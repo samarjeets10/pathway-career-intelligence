@@ -12,13 +12,13 @@ import InterviewNew from "@/features/interview/pages/InterviewNew"
 import InterviewDetail from "@/features/interview/pages/InterviewDetail";
 import ResumeList from "@/features/resumes/pages/ResumeList"
 import ResumeDetail from "@/features/resumes/pages/ResumeDetail"
+import ResumeAnalysis from "@/features/resumes/pages/ResumeAnalysis"
 
 
 import ComingSoon from "../components/ComingSoon"
 
 const comingSoon = [
     ["jobs", "Jobs", "Save job descriptions and track application status."],
-    ["analysis", "Resume Analysis", "Resume quality, ATS checks and AI improvement suggestions."],
     ["matches", "Job Matches", "Compare a resume with a job: match score, matched and missing skills, skill gaps."],
     ["skills", "Skills", "Track your canonical skills and recurring skill gaps over time."],
     ["tailored", "Tailored Resumes", "Generate a job-tailored resume from a template and download it as a PDF."],
@@ -89,6 +89,11 @@ export const router = createBrowserRouter([
             {
                 path: "resumes/:id",
                 element: <ResumeDetail />
+            },
+
+            {
+                path: "analysis",
+                element: <ResumeAnalysis />
             }
         ],
     },
