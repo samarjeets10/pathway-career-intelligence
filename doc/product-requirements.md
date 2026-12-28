@@ -1,6 +1,6 @@
 # Pathway — Product Requirements
 
-> Updated 2026-12-05. Legend: ✅ done · 🚧 in progress · ⏳ planned.
+> Updated 2026-12-27. Legend: ✅ done · 🚧 in progress · ⏳ planned.
 
 ## 1. Purpose
 Pathway compares a user's resume against a target job with a **deterministic** score and skill-gap list, then layers AI explanations, interview practice, and tailored PDF generation on top. Portfolio goal: every requirement must be defensible in an interview.
@@ -25,11 +25,11 @@ Single role: the job-seeker. No recruiter/admin/org roles (non-goal).
 | ID | Requirement | Status |
 |---|---|---|
 | A1 | Register / login / logout / get-me | ✅ (basic) |
-| A2 | Access + rotating refresh tokens, silent refresh | 🔒 Phase 1 |
-| A3 | Token revocation by `jti` + TTL cleanup | 🔒 Phase 1 |
+| A2 | Access + rotating refresh tokens, silent refresh | ✅ (refresh token stored per user; client retries once on 401) |
+| A3 | Per-device revocation by `jti` + TTL cleanup | ⏳ Phase 1 (logout currently clears cookies and unsets the stored refresh token) |
 | A4 | Input validation (Zod) on register/login | ⏳ Phase 1 |
 | A5 | Rate limit `/login`, `/register` | ⏳ Phase 1 |
-| A6 | Secure cookie flags (`httpOnly`, `secure`, `sameSite`) | ⏳ Phase 1 |
+| A6 | Secure cookie flags (`httpOnly`, `secure` in production, `sameSite`) | ✅ |
 
 ### 5.2 Resumes
 | ID | Requirement | Status |
