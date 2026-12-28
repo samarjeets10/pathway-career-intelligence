@@ -22,7 +22,7 @@ function Dashboard() {
       title: "My Resumes", description: "Manage your resumes.", to: "/dashboard/resumes", 
     },
     { 
-      title: "Jobs", description: "Save job descriptions.", to: "/dashboard/jobs", soon: true 
+      title: "Jobs", description: "Save job descriptions.", to: "/dashboard/jobs",
     },
     { 
       title: "Job Matches", description: "Compare resumes with jobs.", to: "/dashboard/matches", soon: true 

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Button } from '@/components/ui/button';
 import Chip from './Chip';
 import { useAnalyzeAts } from '../hooks/useResumes';
+import { useJobs } from '@/features/jobs/hooks/useJobs';
 
 const fieldClass = "w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring";
 
@@ -80,9 +81,16 @@ function AtsPanel({ resumeId }) {
     const analyze = useAnalyzeAts();
     const [jobTitle, setJobTitle] = useState("");
     const [jobDescription, setJobDescription] = useState("");
+    const [jobId, setJobId] = useState("");
+
+    const { data: jobsData } = useJobs({ page: 1, limit: 50 });
+    const savedJobs = jobsData?.items ?? [];
 
     const onSubmit = (e) => {
         e.preventDefault();
+
+        if (jobId) return analyze.mutate({ id: resumeId, jobId });
+
         const description = jobDescription.trim();
         analyze.mutate({
             id: resumeId,
@@ -105,15 +113,25 @@ function AtsPanel({ resumeId }) {
         </div>
 
         <form onSubmit={onSubmit} className="space-y-3">
-            <textarea
-                rows={5}
-                maxLength={15000}
-                value={jobDescription}
-                onChange={(e) => setJobDescription(e.target.value)}
-                className={fieldClass}
-                placeholder="Job description (optional)"
-            />
-            {jobDescription.trim() && (
+            {savedJobs.length > 0 && (
+                    <select value={jobId} onChange={(e) => setJobId(e.target.value)} className={fieldClass}>
+                        <option value="">Paste a job description instead</option>
+                        {savedJobs.map((job) => (
+                            <option key={job._id} value={job._id}>{job.title} — {job.company}</option>
+                        ))}
+                    </select>
+                )}
+                {!jobId && (
+                    <textarea
+                        rows={5}
+                        maxLength={15000}
+                        value={jobDescription}
+                        onChange={(e) => setJobDescription(e.target.value)}
+                        className={fieldClass}
+                        placeholder="Job description (optional)"
+                    />
+                )}
+                {!jobId && jobDescription.trim() && (
                 <input
                     value={jobTitle}
                     maxLength={120}
