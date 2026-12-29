@@ -1,6 +1,6 @@
 # Pathway — API Design
 
-> Updated 2026-12-05. Base URL: `http://localhost:3000/api` (no versioning yet — 📝 add `/api/v1` before Phase 8 per project-context). Legend: ✅ live · 🚧 in progress · ⏳ planned.
+> Updated 2026-12-27. Base URL: http://localhost:<SERVER_PORT>/api (default port 8000; the client's VITE_API_URL must match). Legend: ✅ live · 🚧 in progress · ⏳ planned.
 
 ## 1. Conventions & Response Envelope
 - **Success:** `{ "statusCode": 200, "data": ..., "message": "...", "success": true }` (`apiResponse`)
@@ -10,17 +10,19 @@
 
 ## 2. Auth — `/api/auth` ✅ live, hardening pending
 
+## 2. Auth — `/api/auth` ✅ live, hardening pending
+
 | Method | Path | Access | Body | Status |
 |---|---|---|---|---|
-| POST | `/register` | Public | `{ username, email, password }` | ✅ — no validation |
-| POST | `/login` | Public | `{ email, password }` | ✅ — no rate limit |
-| GET | `/logout` | Public | – | ✅ — blacklists raw token, should be `POST` (logout is a mutation) |
+| POST | `/register` | Public | `{ username, email, password }` | ✅ — Zod validation ⏳ |
+| POST | `/login` | Public | `{ email, password }` | ✅ — rate limit ⏳ |
+| POST | `/logout` | Private | – | ✅ clears both cookies and unsets the stored refresh token |
 | GET | `/get-me` | Private | – | ✅ |
-| POST | `/refresh` | Public (refresh cookie) | – | 🔒 Phase 1 — issues new access token, rotates refresh token |
+| POST | `/refresh-token` | Refresh cookie | – | ✅ verifies the token, rejects it if it differs from the value stored on the user, then issues and stores a new pair (rotation) |
 
-**Current auth mechanism:** single JWT (`{id, username}`, 1-day expiry) set via `res.cookie("token", ...)` with no flags — no `httpOnly`/`secure`/`sameSite`, no `maxAge`. `authUser` middleware reads `Authorization: Bearer` header **or** the cookie, checks a blacklist collection, then `jwt.verify`.
+**Mechanism:** short-lived access token and longer-lived refresh token (`ACCESS_TOKEN_EXPIRY`, `REFRESH_TOKEN_EXPIRY`), separate secrets, both set as `httpOnly`, `sameSite: lax` cookies (`secure` in production). The auth middleware reads the access cookie (or `Authorization: Bearer`) and verifies it.
 
-**Phase 1 target:** access token (short-lived, ~15 min) + refresh token (long-lived, rotated, `httpOnly` cookie only) as described in `system-architecture.md` §6.
+**Limits (Phase 1):** one stored refresh token per user (a single active session), no `jti`, the blacklist collection is unused and has no TTL.
 
 ## 3. Interview — `/api/interview` ✅ live
 
@@ -112,15 +114,15 @@ All AI-heavy routes: `authUser` → per-user rate limiter → controller → app
 | GET | `/` | Aggregated summary — resumes, recent analyses, skill-gap trends, interview progress |
 
 ## 11. Cross-Cutting Rules (all future routes)
-1. **Auth:** every route except register/login/refresh requires `authUser`.
-2. **Ownership:** every `:id` lookup filters by `{ _id, userId: req.user.id }` in the query itself — never fetch-then-check in application code. Not found or not owned → `404`.
+1. **Auth:** every route except register/login/refresh-token requires the auth middleware
+2. **Ownership:** every `:id` lookup filters by { _id, user: req.user._id } in the query itself — never fetch-then-check in application code. Not found or not owned → `404`.
 3. **Validation:** Zod schema per route, applied in middleware before the controller runs.
-4. **Errors:** thrown from services, caught by `asyncHandler`, formatted by the central error middleware into the envelope in §1.
+4. **Errors:** Errors are thrown from services and controllers; Express 5 forwards rejected async handlers to the central error middleware (no asyncHandler needed).
 5. **Rate limiting:** general limiter on all routes; a stricter limiter on `/auth/login`, `/auth/register`, and every AI-heavy route.
 6. **File responses:** streamed with ownership check first; never a public/guessable URL.
 
-## 12. Known Deviations to Fix (tracked here so they aren't lost)
-- `GET /auth/logout` should be `POST` (it mutates state — creates a blacklist entry).
-- Cookie has no `httpOnly`/`secure`/`sameSite`/`maxAge`.
-- No response envelope or error codes on either live router.
-- CORS origin is hard-coded (`http://localhost:5173`) instead of env-driven.
+## 12. Known Deviations to Fix
+- Auth bodies are not Zod-validated; no rate limiting or `helmet`.
+- One stored refresh token per user (single session); `blacklistedtokens` has no TTL and is unused on logout.
+- `get-me`, auth-middleware 401s and interview endpoints skip the response envelope.
+- No API versioning (`/api/v1`) yet.

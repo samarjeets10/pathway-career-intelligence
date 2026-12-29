@@ -91,9 +91,19 @@ Single role: the job-seeker. No recruiter/admin/org roles (non-goal).
 |---|---|---|
 | D1 | Aggregate resumes/analyses/gaps/progress | ⏳ Phase 8 |
 
+### 5.9 Frontend
+| ID | Requirement | Status |
+|---|---|---|
+| F1 | Resume management UI (list, upload, default, delete, detail) | ✅ |
+| F2 | ATS panel on resume detail and Resume Analysis page, with saved-job picker | ✅ |
+| F3 | Jobs UI (list, add, edit, delete, status, filter, pagination) | ✅ |
+| F4 | Interview report UI (new, list, detail) | ✅ |
+| F5 | `JobAnalysis` UI | ⏳ Phase 4 |
+| F6 | Dashboard aggregation (trends, progress) | ⏳ |
+
 ## 6. Non-Functional Requirements
 
-**Security:** passwords hashed & hidden (`select:false`+`toJSON`) 🔒 · every route owner-checked, unauthorized access returns `404` not `403` 📝 · tokens short-lived/revocable in `httpOnly` cookies 🔒 · Zod validation + upload content-type (not just extension) check ⏳ · rate limits on auth + every AI endpoint ⏳ · env vars validated at boot, fail fast ⏳ · no stack traces/secrets in prod error responses ⏳ · CORS restricted to configured origins (currently hard-coded to `localhost:5173`).
+**Security:** passwords hashed & hidden (`select:false`+`toJSON`) 🔒 · every route owner-checked, unauthorized access returns `404` not `403` 📝 · tokens short-lived/revocable in httpOnly cookies 🔒 → access + rotating refresh tokens in httpOnly cookies ✅ · Zod validation + upload content-type (not just extension) check ⏳ → Zod validation on resume/job routes ✅ (auth bodies ⏳) · upload %PDF magic-byte check ✅ rate limits on auth + every AI endpoint ⏳ · env vars validated at boot, fail fast ⏳ · no stack traces/secrets in prod error responses ⏳ · CORS restricted to configured origins (currently hard-coded to localhost:5173). → CORS restricted to CLIENT_ORIGIN with credentials ✅.
 
 **Privacy:** resume text is personal data — never logged (the AI provider logs metadata only: purpose, duration, token counts — never resume or model text ✅) · deleting a resume cascades to its versions/derived data · extracted data only, no original PDFs stored ✅ (Q3).
 
@@ -105,7 +115,7 @@ Single role: the job-seeker. No recruiter/admin/org roles (non-goal).
 
 ## 7. AI Guardrails
 1. Prompts state: use only supplied facts, never invent, never calculate/alter the deterministic score or gaps. ✅ written into both prompts.
-2. AI JSON is parsed and Zod-validated in `structuredAi.service`. Harmless overflow is clamped in code. Structural problems are rejected, and nothing is stored on failure. ✅
+2. AI JSON is parsed and Zod-validated in `structuredAi.service → structuredAI.service.`. Harmless overflow is clamped in code. Structural problems are rejected, and nothing is stored on failure. ✅
 3. AI response shape ≠ DB shape; a mapping step sits between them. ✅
 4. Suggestions naming skills/employers/achievements are checked against source data before use. ⏳
 5. Low temperature (0.2) for extraction and evaluation. ✅

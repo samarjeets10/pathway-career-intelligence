@@ -341,6 +341,8 @@ global UI state
 
 Feature folders (`client/src/features/<feature>/`) follow `services → hooks → pages` (with shared `components/` where needed). TanStack Query holds server state; resume mutations invalidate the `["resumes"]` query key, which also refreshes `["resumes", id]` detail queries. `AtsPanel` is shared between `ResumeDetail` (`/dashboard/resumes/:id`) and `ResumeAnalysis` (`/dashboard/analysis`).
 
+Features are auth, interview, resumes and jobs. The Jobs form uses React Hook Form + Zod (the client schema mirrors the server rules), and job queries use keepPreviousData so lists don't flicker while paging. Links styled as buttons use buttonVariants because the base-ui Button has no asChild.
+
 # 6. Authentication Architecture
 
 Our authentication flow should be:
@@ -395,7 +397,13 @@ Authorization / Ownership Check
 Continue
 ```
 
-This is more robust than the basic tutorial implementation.
+## Current implementation (2026-12-27)
+- Login/register issue an access token and a refresh token with separate secrets, set as `httpOnly`, `sameSite: lax` cookies (`secure` in production).
+- The refresh token is also stored on the user. `POST /api/auth/refresh-token` verifies it, rejects it if it differs from the stored value, then issues and stores a new pair (rotation).
+- `POST /api/auth/logout` clears both cookies and unsets the stored refresh token.
+- The client's axios interceptor refreshes on a 401 and retries the original request once.
+- Limits: one stored refresh token per user (a single session), no `jti`; the blacklist collection is unused and has no TTL. Planned: a `refreshtokens` collection with `jti`, per-device sessions and a TTL index (Phase 1).
+
 
 # 7. Resume Processing Architecture
 
@@ -541,14 +549,14 @@ Groq(...)
 
 That separation will pay off later.
 
-## Current implementation (2026-12-05)
+## Current implementation (2026-12-28)
 
 ```
 interview.service
    ├── careerExtraction.service ─┐
    └── ai.service ───────────────┤
                                  ▼
-                     structuredAi.service   parse JSON → Zod validate → retry
+                     structuredAI.service   parse JSON → Zod validate → retry
                                  ▼
                        groq.provider        transport, error mapping, token-budget guard
                                  ▼

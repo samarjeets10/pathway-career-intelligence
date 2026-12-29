@@ -2,7 +2,7 @@
 
 Format: decision · why · consequence.
 
-**D1 — AI behind two layers (2026-11-04).** `groq.provider` (transport) + `structuredAi.service` (parse/validate/retry). Why: three more AI features are coming and each needs the same loop; one provider today means no factory or class hierarchy. Consequence: switching provider = reimplement `generateJson()`.
+**D1 — AI behind two layers (2026-11-04).** `groq.provider` (transport) + `structuredAi.service → structuredAI.service` (parse/validate/retry). Why: three more AI features are coming and each needs the same loop; one provider today means no factory or class hierarchy. Consequence: switching provider = reimplement `generateJson()`.
 
 **D2 — Token-budget guard (2026-11-04).** The provider estimates input tokens and caps output to `GROQ_TPM_LIMIT − margin − input`. Why: Groq counts input + max output against the per-request limit; the report hit 413 with a 4000-token cap. Consequence: higher tier = change one env var. Output size is also bounded in the prompt (fixed question/day counts).
 
@@ -35,3 +35,7 @@ Format: decision · why · consequence.
 **D16 — `AtsPanel` is mounted on both resume detail and the dedicated `/dashboard/analysis` page until the `JobAnalysis` page exists (2026-12-05).** Why: lets users run ATS checks from the sidebar's "Resume Analysis" entry (selecting any resume, defaulting to the default resume, with a link to view parsed details) as well as directly on a resume detail page, without duplicating panel logic. Consequence: `AtsPanel` can also be embedded in or moved to the `JobAnalysis` view later with minimal rework.
 
 **D17 — Bounded time budgets everywhere (2026-12-05).** Groq 40s with `maxRetries: 0`; PDF extraction 20s with non-blocking `destroy()` cleanup. Why: hung upstream calls or PDF cleanup must never stall the request past the client's 120s timeout. Consequence: the server always answers deterministically (with `422` or `504`) well before the client times out.
+
+**D18 — React Hook Form + Zod for multi-field forms (2026-12-27).** Why: the job form has eight fields with validation, and uncontrolled inputs avoid re-rendering per keystroke. Consequence: the client Zod schema mirrors the server rules for instant feedback; the server remains the real validation boundary. Simple forms (resume upload) stay as plain controlled inputs.
+
+**D19 — Links styled as buttons use `buttonVariants` on `Link` (2026-12-27).** Why: the base-ui `Button` has no `asChild` prop, so `<Button asChild><Link/></Button>` renders invalid markup. Consequence: navigation uses `<Link className={buttonVariants(...)}>`; real actions use `<Button>`.

@@ -59,9 +59,9 @@ Nothing to build here — just noting it's the baseline everything else sits on.
 
 ---
 
-## Phase 3 — Job Intelligence ✅ Backend
+## Phase 3 — Job Intelligence ✅
 
-> **Status (2026-12-05):** Backend ✅ (CRUD, skills derived from the description or manually overridden, `status`, pagination). UI ⏳.
+> **Status (2026-12-27):** ✅ Backend and UI (CRUD, derived or overridden skills, status tracking, pagination; Jobs list/add/edit/delete pages with filter; saved-job picker in the ATS panel). Manual skill-override UI ⏳.
 
 **Features:**
 - Save a job description (manual entry — title, company, location, employment type, description, source URL, required/preferred skills, notes, status) ✅
@@ -122,7 +122,7 @@ Nothing to build here — just noting it's the baseline everything else sits on.
 
 ## Phase 5 — AI Service Layer (Groq Integration) 🚧
 
-> **Status (2026-12-05):** Provider boundary ✅ (`providers/groq.provider.js` and `services/structuredAi.service.js`). Career extraction and interview report both use it. Still ⏳: AI metadata persistence, resume improvement and ATS suggestions with a no-invented-facts validator.
+> **Status (2026-12-05):** Provider boundary ✅ (`providers/groq.provider.js` and `services/structuredAI.service`). Career extraction and interview report both use it. Still ⏳: AI metadata persistence, resume improvement and ATS suggestions with a no-invented-facts validator.
 
 **Features:**
 - AI service abstraction: `Controller → Application Service → AI Service → Prompt Builder → Groq Provider → Structured Output → Validation → Application Logic`
@@ -168,7 +168,7 @@ Nothing to build here — just noting it's the baseline everything else sits on.
 
 ## Phase 8 — Frontend Feature Buildout + Dashboard 🚧
 
-> **Status (2026-12-05):** Resumes UI (list, upload, default, delete, detail), Resume Analysis page (`/dashboard/analysis`), and the ATS panel ✅. Interview list bug fixed (`useReports`). Jobs UI ⏳. JobAnalysis UI ⏳.
+> **Status (2026-12-28):** Resumes UI, Resume Analysis page, ATS panel, Jobs UI and Interview pages ✅. JobAnalysis UI ⏳, dashboard aggregation ⏳.
 
 By this point the backend has real functionality to expose. This phase is about catching the frontend up to it.
 
@@ -180,7 +180,8 @@ By this point the backend has real functionality to expose. This phase is about 
 - Job-analysis / skill-gap UI ⏳
 - Interview practice UI ⏳
 - Career dashboard — aggregated view across resumes, analyses, and interview progress ⏳
-- TanStack Query for server state ✅; Redux Toolkit / React Hook Form / Zod where needed ⏳
+-TanStack Query for server state ✅; React Hook Form + Zod on the Jobs form ✅; Redux Toolkit only if needed ⏳\
+-Jobs UI (list with status filter and pagination, add, edit, delete, status change)
 
 **Exit criteria:** the full user flow (upload resume → analyze against a job → practice interview → download tailored PDF) is usable end-to-end through the UI.
 

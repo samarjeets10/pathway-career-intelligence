@@ -1,6 +1,6 @@
 # Pathway — Database Design
 
-> Updated 2026-12-05. Legend: ✅ done · 🚧 in progress · ⏳ planned. See each model file for exact fields.
+> Updated 2026-12-27. Legend: ✅ done · 🚧 in progress · ⏳ planned. See each model file for exact fields.
 
 ## Principles
 - Every user-owned document has a `user` ref and every query is scoped by it.
@@ -11,8 +11,8 @@
 ## Implemented
 | Collection | Notes |
 |---|---|
-| `users` ✅ | Credentials, refresh token state. Note: the model is registered as `"users"` and refs must use that name. |
-| `blacklistedtokens` ✅ | Revoked access tokens (TTL cleanup still ⏳). |
+| `users` ✅ | Credentials plus one stored `refreshToken` (compared on refresh). Per-device sessions need a `refreshtokens` collection. The model is registered as `"users"` and refs must use that name. |
+| `blacklistedtokens` ✅ | Legacy: no longer written on logout, no TTL. Decision pending: delete it or revive it for access-token revocation. |
 | `interviewreports` ✅ | Per-user report: score, matched/missing skills, gaps, questions, plan. |
 
 ### `resumes` ✅
