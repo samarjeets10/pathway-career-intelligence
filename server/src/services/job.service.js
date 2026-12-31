@@ -2,6 +2,7 @@ const Job = require("../models/job.model");
 const apiError = require("../utils/apiError");
 const { normalizeSkillList } = require("./skillMatching.service");
 const { extractJobSkills } = require("./ats.service");
+const JobAnalysis = require("../models/jobAnalysis.model");
 
 const MAX_JOBS_PER_USER = 200;
 
@@ -69,6 +70,8 @@ async function updateJob(userId, jobId, updates) {
 async function deleteJob(userId, jobId) {
     const job = await Job.findOneAndDelete({ _id: jobId, user: userId });
     if (!job) throw new apiError(404, "Job not found.");
+
+    await JobAnalysis.deleteMany({ job: job._id, user: userId });
 }
 
 module.exports = { 

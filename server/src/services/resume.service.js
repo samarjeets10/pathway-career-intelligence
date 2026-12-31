@@ -4,6 +4,7 @@ const apiError = require("../utils/apiError");
 const { normalizeText } = require("../utils/text");
 const { extractPdfText } = require("../utils/pdfText");
 const { parseResumeText } = require("./resumeParser.service");
+const JobAnalysis = require("../models/jobAnalysis.model");
 
 const MAX_RESUMES_PER_USER = 10;
 const MIN_RESUME_CHARS = 100;
@@ -102,24 +103,27 @@ async function deleteResume(userId, resumeId) {
     if (!resume) throw new apiError(404, "Resume not found.");
 
     await ResumeVersion.deleteMany({ resume: resume._id, user: userId });
+    await JobAnalysis.deleteMany({ resume: resume._id, user: userId});
 
     if (resume.isDefault) {
         await Resume.findOneAndUpdate({ user: userId }, { $set: { isDefault: true } }, { sort: { updatedAt: -1 } });
     }
 };
 
-
-async function getLatestVersionForAnalysis(userId, resumeId) {
-    const resume = await Resume.findOne({ _id: resumeId, user: userId}).select("latestVersion").lean();
-
-    if (!resume) throw new apiError(404, "Resume not found");
+async function getResumeForAnalysis(userId, resumeId) {
+    const resume = await Resume.findOne({ _id: resumeId, user: userId }).select("title latestVersion").lean();
+    if (!resume) throw new apiError(404, "Resume not found.");
 
     const version = await ResumeVersion.findOne({ _id: resume.latestVersion, user: userId }).select("+rawText").lean();
-
     if (!version) throw new apiError(404, "Resume not found.");
 
-    return version;
+    return { resume, version };
 };
+
+
+async function getLatestVersionForAnalysis(userId, resumeId) {
+    return (await getResumeForAnalysis(userId, resumeId)).version;
+}
 
 
 module.exports = { 
