@@ -8,6 +8,8 @@ const { createJobSchema, updateJobSchema, listJobsQuerySchema } = require('../sc
 
 const jobRouter = express.Router();
 
+jobRouter.use(authMiddleware);
+
 jobRouter.post("/", validate(createJobSchema), controller.createJobController);
 jobRouter.get("/", validate(listJobsQuerySchema, "query"), controller.listJobsController);
 jobRouter.get("/:id", validate(idParamSchema, "params"), controller.getJobController);

@@ -1,11 +1,11 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
-const gapScheam = new mongoose.Schema(
+const gapSchema = new mongoose.Schema(
     {
         skill: {
             type: String,
             required: true
-        }, 
+        },
 
         type: {
             type: String,
@@ -14,106 +14,106 @@ const gapScheam = new mongoose.Schema(
         },
 
         severity: {
-            type: String, 
+            type: String,
             enum: ["high", "medium", "low"],
             required: true
         }
     }, {
-        _id: false
-    }
+    _id: false
+}
 );
 
 
 const jobAnalysisSchema = new mongoose.Schema(
     {
-        user: { 
-            type: mongoose.Schema.Types.ObjectId, 
-            ref: "users", 
-            required: true 
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "users",
+            required: true
         },
 
         // What was compared. The version is immutable; the job can change later, so we snapshot it too.
-        resume: { 
-            type: mongoose.Schema.Types.ObjectId, 
-            ref: "Resume", 
-            required: true 
+        resume: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Resume",
+            required: true
         },
 
-        resumeVersion: { 
-            type: mongoose.Schema.Types.ObjectId, 
-            ref: "ResumeVersion", 
-            required: true 
+        resumeVersion: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "ResumeVersion",
+            required: true
         },
 
-        job: { 
-            type: mongoose.Schema.Types.ObjectId, 
-            ref: "Job", 
-            required: true 
+        job: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Job",
+            required: true
         },
 
-        resumeTitle: { 
-            type: String, 
-            required: true 
+        resumeTitle: {
+            type: String,
+            required: true
         },
 
-        resumeVersionNumber: { 
-            type: Number, 
-            required: true 
+        resumeVersionNumber: {
+            type: Number,
+            required: true
         },
 
         jobSnapshot: {
-            title: { 
-                type: String, 
-                required: true 
+            title: {
+                type: String,
+                required: true
             },
 
-            company: { 
-                type: String, 
-                required: true 
+            company: {
+                type: String,
+                required: true
             },
 
-            requiredSkills: { 
-                type: [String], 
-                default: [] 
+            requiredSkills: {
+                type: [String],
+                default: []
             },
-            
-            preferredSkills: { 
-                type: [String], 
-                default: [] 
+
+            preferredSkills: {
+                type: [String],
+                default: []
             }
         },
 
         // Deterministic skill match
-        matchScore: { 
-            type: Number, 
-            required: true, 
-            min: 0, 
-            max: 100 
+        matchScore: {
+            type: Number,
+            required: true,
+            min: 0,
+            max: 100
         },
 
-        requiredMatched: { 
-            type: [String], 
-            default: [] 
+        requiredMatched: {
+            type: [String],
+            default: []
         },
 
-        requiredMissing: { 
-            type: [String], 
-            default: [] 
+        requiredMissing: {
+            type: [String],
+            default: []
         },
 
-        preferredMatched: { 
-            type: [String], 
-            default: [] 
+        preferredMatched: {
+            type: [String],
+            default: []
         },
 
-        preferredMissing: { 
-            type: [String], 
-            default: [] 
+        preferredMissing: {
+            type: [String],
+            default: []
         },
 
-        gaps: { 
-            type: [gapSchema], 
-            default: [] 
+        gaps: {
+            type: [gapSchema],
+            default: []
         },
 
         // Deterministic ATS result (our own output, so stored as produced)

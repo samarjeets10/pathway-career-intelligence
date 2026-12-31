@@ -86,7 +86,7 @@ async function registerUserController(req, res) {
     };
 
     res.status(201).cookie("accessToken", accessToken, options).cookie("refreshToken", refreshToken, options).json(
-        new apiResponse(200,
+        new apiResponse(201,
             {
                 user: registeredUser,
             },
@@ -105,13 +105,15 @@ async function registerUserController(req, res) {
 
 async function loginUserController(req, res) {
 
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
-    if (!email) {
-        throw new apiError(400, "email is required.");
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+        throw new apiError(400, "Email and password are required.");
     }
 
-    const user = await userModel.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await userModel.findOne({ email: normalizedEmail });
 
     if (!user) {
         throw new apiError(404, "User does not exista with this credentials!");
@@ -152,12 +154,23 @@ async function loginUserController(req, res) {
  */
 
 async function logoutUserController(req,res) {
-    
+    const token = req.headers.authorization?.startsWith("Bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : req.cookies?.accessToken;
+
+    if (token) {
+        await tokenBlacklistModel.updateOne(
+            { token },
+            { $setOnInsert: { token } },
+            { upsert: true }
+        );
+    }
+
     await userModel.findByIdAndUpdate(
         req.user._id,
         {
-            $set: {
-                refreshToken: undefined
+            $unset: {
+                refreshToken: 1
             }
         },
 

@@ -1,4 +1,4 @@
-const Job = require("../models/job.model");
+const { jobModel: Job } = require("../models/job.model");
 const apiError = require("../utils/apiError");
 const { normalizeSkillList } = require("./skillMatching.service");
 const { extractJobSkills } = require("./ats.service");

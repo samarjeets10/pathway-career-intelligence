@@ -252,9 +252,10 @@ function extractJobSkills(jobDescription) {
 }
 
 function checkKeywords(resumeSkills, job) {
-    const { requiredSkills, preferredSkills } = job.requiredSkills
-    ? { requiredSkills: job.requiredSkills, preferredSkills: job.preferredSkills || [] }
-    : extractJobSkills(job.description);
+    const hasStoredSkills = Boolean(job.requiredSkills?.length || job.preferredSkills?.length);
+    const { requiredSkills, preferredSkills } = hasStoredSkills
+        ? { requiredSkills: job.requiredSkills || [], preferredSkills: job.preferredSkills || [] }
+        : extractJobSkills(job.description);
 
     if (requiredSkills.length + preferredSkills.length === 0) {
         return {

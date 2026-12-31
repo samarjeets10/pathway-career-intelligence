@@ -201,7 +201,7 @@ const preparationPlanSchema = new mongoose.Schema({
         required: [true, "Task is required"]
     }],
 
-    skillGapAddressed: [{
+    skillGapsAddressed: [{
         type: String,
         required: true
     }]
@@ -229,6 +229,10 @@ const interviewReportSchema = new mongoose.Schema({
         type: String,
     },
 
+    summary: {
+        type: String,
+    },
+
     matchScore: {
         type: Number,
         min: 0,
@@ -250,7 +254,7 @@ const interviewReportSchema = new mongoose.Schema({
 });
 
 
-const interviewReportModel = new mongoose.model("InterviewReport", interviewReportSchema);
+const interviewReportModel = mongoose.model("InterviewReport", interviewReportSchema);
 
 
 module.exports = interviewReportModel;

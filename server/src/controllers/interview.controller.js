@@ -50,7 +50,7 @@ async function getInterviewReportController(req, res) {
 
     const report = await interviewReportModel
     .find({ user: req.user._id})
-    .select("-resume -selfDescription -technicleQuestions -behavioralQuestions -preparationPlan")
+    .select("-resume -selfDescription -technicalQuestions -behavioralQuestions -preparationPlan")
     .sort({createdAt: -1});
 
     return res.status(200).json(

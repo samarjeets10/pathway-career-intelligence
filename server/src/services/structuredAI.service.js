@@ -28,8 +28,9 @@ async function generateStructured({
     retries = 2
 }) {
     const jsonSchema = strict ? stripConstraints(z.toJSONSchema(zodSchema)) : undefined;
+    const maxAttempts = 1 + Math.max(0, retries);
 
-    for (let attempt = 1; attempt <= retries; attempt++) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         let ai;
 
         try {
@@ -37,8 +38,8 @@ async function generateStructured({
         } catch (error) {
             // Only a provider-side schema rejection is worth retrying.
             // Never retry 429/timeouts: that makes rate limits worse.
-            if (error.retryable && attempt < retries) {
-                console.warn(`[ai] ${purpose} attempt ${attempt}/${retries}: provider rejected structure`);
+            if (error.retryable && attempt < maxAttempts) {
+                console.warn(`[ai] ${purpose} attempt ${attempt}/${maxAttempts}: provider rejected structure`);
                 continue;
             }
             throw error;
@@ -48,8 +49,8 @@ async function generateStructured({
         try {
             parsed = JSON.parse(ai.text);
         } catch {
-            console.warn(`[ai] ${purpose} attempt ${attempt}/${retries}: invalid JSON (finish=${ai.finishReason})`);
-            if (attempt === retries) {
+            console.warn(`[ai] ${purpose} attempt ${attempt}/${maxAttempts}: invalid JSON (finish=${ai.finishReason})`);
+            if (attempt === maxAttempts) {
                 throw new apiError(502, "The AI returned an invalid response. Please try again.");
             }
             continue;
@@ -65,9 +66,9 @@ async function generateStructured({
         }
 
         const issues = result.error.issues.slice(0, 3).map((i) => `${i.path.join(".")}: ${i.message}`);
-        console.warn(`[ai] ${purpose} attempt ${attempt}/${retries}: schema mismatch -> ${issues.join(" | ")}`);
+        console.warn(`[ai] ${purpose} attempt ${attempt}/${maxAttempts}: schema mismatch -> ${issues.join(" | ")}`);
 
-        if (attempt === retries) {
+        if (attempt === maxAttempts) {
             throw new apiError(502, "The AI returned an invalid response. Please try again.");
         }
     }

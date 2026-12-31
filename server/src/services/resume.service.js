@@ -132,5 +132,6 @@ module.exports = {
     getResume, 
     updateResume, 
     deleteResume,
+    getResumeForAnalysis,
     getLatestVersionForAnalysis
 };
