@@ -42,7 +42,6 @@ function JobDetail() {
             <Link to="/dashboard/jobs" className="flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft size={16} /> All jobs
             </Link>
-            <Link to={`/dashboard/analysis?jobId=${job._id}`} className={buttonVariants({ size: "sm" })}>Check a resume against this job</Link>
 
             {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
             {error && <p className="text-sm text-destructive">{error.message}</p>}
@@ -101,7 +100,7 @@ function JobDetail() {
                     <div className="flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil size={14} /> Edit</Button>
                         <Button variant="outline" size="sm" disabled={remove.isPending} onClick={onDelete}><Trash2 size={14} /> Delete</Button>
-                        <Link to="/dashboard/analysis" className={buttonVariants({ size: "sm" })}>Check a resume against this job</Link>
+                        <Link to={`/dashboard/analysis?jobId=${job._id}`} className={buttonVariants({ size: "sm" })}>Check a resume against this job</Link>
                     </div>
 
                     <section className="space-y-4 rounded-xl border bg-card p-5">

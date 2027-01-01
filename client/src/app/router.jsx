@@ -105,8 +105,13 @@ export const router = createBrowserRouter([
             },
 
             {
-                path: "job/:id",
+                path: "jobs/:id",
                 element: <JobDetail />
+            },
+
+            {
+                path: "analysis",
+                element: <AnalysisHub />
             },
 
             {

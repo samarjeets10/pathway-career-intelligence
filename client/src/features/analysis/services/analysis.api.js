@@ -9,7 +9,7 @@ async function request(promise) {
     }
 }
 
-export const featchAnalyses = (params) => request(api.get("/api/analysis", { params }));
+export const fetchAnalyses = (params) => request(api.get("/api/analysis", { params }));
 export const fetchAnalysis = (id) => request(api.get(`/api/analysis/${id}`));
 export const createAnalysis = (body) => request(api.post("/api/analysis", body));
 export const deleteAnalysis = (id) => request(api.delete(`/api/analysis/${id}`));
