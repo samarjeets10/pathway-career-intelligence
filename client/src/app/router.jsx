@@ -12,7 +12,8 @@ import InterviewNew from "@/features/interview/pages/InterviewNew"
 import InterviewDetail from "@/features/interview/pages/InterviewDetail";
 import ResumeList from "@/features/resumes/pages/ResumeList"
 import ResumeDetail from "@/features/resumes/pages/ResumeDetail"
-import ResumeAnalysis from "@/features/resumes/pages/ResumeAnalysis"
+import AnalysisHub from "@/features/analysis/pages/AnalysisHub"
+import AnalysisDetail from "@/features/analysis/pages/AnalysisDetail"
 import JobList from "@/features/jobs/pages/JobList"
 import JobNew from "@/features/jobs/pages/JobNew"
 import JobDetail from "@/features/jobs/pages/JobDetail"
@@ -109,8 +110,8 @@ export const router = createBrowserRouter([
             },
 
             {
-                path: "analysis",
-                element: <ResumeAnalysis />
+                path: "analysis/:id",
+                element: <AnalysisDetail />
             }
         ],
     },
