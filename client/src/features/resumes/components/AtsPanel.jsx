@@ -14,7 +14,7 @@ const STATUS_STYLE = {
 
 const STATUS_LABEL = { pass: "Good", warn: "Improve", fail: "Fix" };
 
-const scoreColor = (score) =>
+export const scoreColor = (score) =>
     score >= 80 ? "text-green-600" : score >= 60 ? "text-amber-600" : "text-red-600";
 
 function ChipRow({ label, items, tone }) {
@@ -58,8 +58,7 @@ function CheckDetails({ check }) {
     }
     return null;
 }
-
-function CheckRow({ check }) {
+export function CheckRow({ check }) {
     return (
         <li className="space-y-2 rounded-lg border p-4">
             <div className="flex items-center justify-between gap-3">

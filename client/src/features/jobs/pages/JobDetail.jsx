@@ -42,6 +42,7 @@ function JobDetail() {
             <Link to="/dashboard/jobs" className="flex w-fit items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft size={16} /> All jobs
             </Link>
+            <Link to={`/dashboard/analysis?jobId=${job._id}`} className={buttonVariants({ size: "sm" })}>Check a resume against this job</Link>
 
             {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
             {error && <p className="text-sm text-destructive">{error.message}</p>}
