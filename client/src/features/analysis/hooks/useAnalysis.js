@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createAnalysis, deleteAnalysis, fetchAnalyses, fetchAnalysis } from "../services/analysis.api";
+import { createAnalysis, deleteAnalysis, fetchAnalyses, fetchAnalysis, generateSuggestions } from "../services/analysis.api";
 
 export const useAnalyses = (params = {}) =>
     useQuery({ queryKey: ["analyses", "list", params], queryFn: () => fetchAnalyses(params), placeholderData: keepPreviousData });
@@ -17,3 +17,4 @@ function useInvalidatingMutation(mutationFn) {
 
 export const useCreateAnalysis = () => useInvalidatingMutation(createAnalysis);
 export const useDeleteAnalysis = () => useInvalidatingMutation(deleteAnalysis);
+export const useGenerateSuggestions = () => useInvalidatingMutation(generateSuggestions);

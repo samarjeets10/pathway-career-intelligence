@@ -13,3 +13,4 @@ export const fetchAnalyses = (params) => request(api.get("/api/analysis", { para
 export const fetchAnalysis = (id) => request(api.get(`/api/analysis/${id}`));
 export const createAnalysis = (body) => request(api.post("/api/analysis", body));
 export const deleteAnalysis = (id) => request(api.delete(`/api/analysis/${id}`));
+export const generateSuggestions = (id) => request(api.post(`/api/analysis/${id}/suggestions`));
