@@ -4,9 +4,17 @@ const { matchSkills, calculateMatchScore } = require("./skillMatching.service");
 const { analyzeResumeAts } = require("./ats.service");
 const { getResumeForAnalysis } = require("./resume.service");
 const { getJob } = require("./job.service");
+const ResumeVersion = require("../models/resumeVersion.model");
+const { generateStructured } = require("./structuredAI.service");
+const { guardSuggestions } = require("./suggestionGuard.service");
+const { suggestionsOutputSchema } = require("../schemas/suggestions.schema");
+const { analysisSuggestionsPrompt, PROMPT_VERSION } = require("../prompts/analysisSuggestions.prompt");
 
 const MATCH_ENGINE_VERSION = "match-v1";
 const MAX_ANALYSES_PER_USER = 500;
+
+const SUGGESTION_COOLDOWN_MS = 30 * 1000;
+const MAX_PROMPT_RESUME_CHARS = 3500; 
 
 // Pure and deterministic: same resume version + same job skills always give the same result.
 function computeAnalysis({ version, job }) {
@@ -105,4 +113,57 @@ async function deleteAnalysis(userId, analysisId) {
     if (!analysis) throw new apiError(404, "Analysis not found.");
 }
 
-module.exports = { computeAnalysis, createAnalysis, listAnalyses, getAnalysis, deleteAnalysis };
+async function generateSuggestions(userId, analysisId) {
+    const analysis = await JobAnalysis.findOne({ _id: analysisId, user: userId });
+    if (!analysis) throw new apiError(404, "Analysis not found.");
+
+    const last = analysis.suggestions?.generatedAt;
+    if (last && Date.now() - last.getTime() < SUGGESTION_COOLDOWN_MS) {
+        throw new apiError(429, "Suggestions were just generated. Please wait a moment before regenerating.");
+    }
+
+    const version = await ResumeVersion.findOne({ _id: analysis.resumeVersion, user: userId })
+        .select("+rawText sections")
+        .lean();
+    if (!version) throw new apiError(404, "Resume version not found.");
+
+    // Experience and projects are where rewrites matter, and they keep the prompt small.
+    const focus = [version.sections?.experience, version.sections?.projects].filter(Boolean).join("\n");
+    const resumeText = (focus || version.rawText).slice(0, MAX_PROMPT_RESUME_CHARS);
+
+    const { data, meta } = await generateStructured({
+        system: "You are a careful resume coach. You never invent facts. Return valid JSON only.",
+        prompt: analysisSuggestionsPrompt({
+            jobTitle: analysis.jobSnapshot.title,
+            company: analysis.jobSnapshot.company,
+            gaps: analysis.gaps.slice(0, 8).map((g) => g.skill),
+            resumeText
+        }),
+        zodSchema: suggestionsOutputSchema,
+        maxTokens: 1500,
+        purpose: "analysis-suggestions",
+        retries: 1
+    });
+
+    // The guard checks against the full resume text, not the truncated prompt.
+    const { accepted, rejected } = guardSuggestions({ suggestions: data.suggestions, resumeText: version.rawText });
+    if (accepted.length === 0) {
+        throw new apiError(502, "The AI suggestions did not pass our accuracy checks. Please try again.");
+    }
+
+    analysis.suggestions = {
+        summary: data.summary,
+        items: accepted,
+        rejectedCount: rejected.length,
+        generatedAt: new Date(),
+        model: meta.model,
+        promptVersion: PROMPT_VERSION,
+        totalTokens: meta.usage?.total_tokens,
+        durationMs: meta.durationMs
+    };
+    await analysis.save();
+
+    return analysis.suggestions;
+}
+
+module.exports = { computeAnalysis, createAnalysis, listAnalyses, getAnalysis, deleteAnalysis, generateSuggestions };

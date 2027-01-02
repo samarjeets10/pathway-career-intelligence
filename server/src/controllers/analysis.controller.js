@@ -21,9 +21,15 @@ async function deleteAnalysisController(req, res) {
     res.status(200).json(new apiResponse(200, null, "Analysis deleted successfully."));
 }
 
+async function generateSuggestionsController(req, res) {
+    const suggestions = await analysisService.generateSuggestions(req.user._id, req.params.id);
+    res.status(200).json(new apiResponse(200, suggestions, "Suggestions generated successfully."));
+}
+
 module.exports = {
     createAnalysisController,
     listAnalysesController,
     getAnalysisController,
-    deleteAnalysisController
+    deleteAnalysisController,
+    generateSuggestionsController,
 };
