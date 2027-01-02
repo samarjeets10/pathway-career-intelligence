@@ -12,6 +12,7 @@ analysisRouter.use(authMiddleware);
 analysisRouter.post("/", validate(createAnalysisSchema), controller.createAnalysisController);
 analysisRouter.get("/", validate(listAnalysesQuerySchema, "query"), controller.listAnalysesController);
 analysisRouter.get("/:id", validate(idParamSchema, "params"), controller.getAnalysisController);
+analysisRouter.post("/:id/suggestions", validate(idParamSchema, "params"), controller.generateSuggestionsController);
 analysisRouter.delete("/:id", validate(idParamSchema, "params"), controller.deleteAnalysisController);
 
 module.exports = analysisRouter;

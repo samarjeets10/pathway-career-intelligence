@@ -124,7 +124,27 @@ const jobAnalysisSchema = new mongoose.Schema(
             checks: { type: [mongoose.Schema.Types.Mixed], default: [] }
         },
 
-        engine: { match: String, ats: String }
+        engine: { match: String, ats: String },
+
+        // AI suggestions, validated by suggestionGuard before being stored
+        suggestions: {
+            summary: String,
+            items: [
+                {
+                    _id: false,
+                    type: { type: String, enum: ["rewrite_bullet", "advice"] },
+                    original: String,
+                    suggestion: String,
+                    reason: String
+                }
+            ],
+            rejectedCount: Number,
+            generatedAt: Date,
+            model: String,
+            promptVersion: String,
+            totalTokens: Number,
+            durationMs: Number
+        }
     },
     { timestamps: true }
 );
