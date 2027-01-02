@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import Chip from "@/features/resumes/components/Chip";
 import { CheckRow, scoreColor } from "@/features/resumes/components/AtsPanel";
 import { useAnalysis, useDeleteAnalysis } from "../hooks/useAnalysis";
+import SuggestionsPanel from "../components/SuggestionsPanel";
 
 const SEVERITY_STYLE = {
     high: "bg-red-500/10 text-red-700 dark:text-red-400",
@@ -93,6 +94,8 @@ function AnalysisDetail() {
                             <p className="text-xs text-muted-foreground">Only close a gap if you genuinely have the skill; don't add skills you don't have.</p>
                         </section>
                     )}
+
+                    <SuggestionsPanel analysis={a} /> 
 
                     <section className="space-y-3">
                         <h2 className="text-lg font-semibold">ATS checks</h2>
